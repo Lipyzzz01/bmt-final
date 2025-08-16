@@ -45,7 +45,9 @@ class ListItems extends Component implements HasActions, HasSchemas, HasTable
                 //
             ])
             ->headerActions([
-                //
+                Action::make('create')
+                ->label('Add New')
+                ->url(fn (): string => route('items.create'))
             ])
             ->recordActions([
                 Action::make('delete')
@@ -56,7 +58,9 @@ class ListItems extends Component implements HasActions, HasSchemas, HasTable
                      Notification::make()
                         ->title('Deleted successfully')
                         ->success()
-                )
+                ),
+                Action::make('edit')
+                ->url(fn (Item $record): string => route('item.update', $record))
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

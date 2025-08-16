@@ -3,6 +3,7 @@
 namespace App\Livewire\Items;
 
 use Livewire\Component;
+use App\Models\Customer;
 use App\Models\Inventory;
 use Filament\Tables\Table;
 use Filament\Actions\Action;
@@ -42,7 +43,9 @@ class ListInventories extends Component implements HasActions, HasSchemas, HasTa
                 //
             ])
             ->headerActions([
-                //
+                Action::make('create')
+                ->label('Add New')
+                ->url(fn (): string => route('inventories.create'))
             ])
             ->recordActions([
                 Action::make('delete')
@@ -53,7 +56,9 @@ class ListInventories extends Component implements HasActions, HasSchemas, HasTa
                      Notification::make()
                         ->title('Inventory Deleted successfully')
                         ->success()
-                )
+                ),
+                Action::make('edit')
+                    ->url(fn(Inventory $record): string => route('inventory.update', $record))
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

@@ -39,7 +39,9 @@ class ListPaymentMethods extends Component implements HasActions, HasSchemas, Ha
                 //
             ])
             ->headerActions([
-                //
+                Action::make('create')
+                ->label('Add New')
+                ->url(fn() => route('payment-method.create'))
             ])
             ->recordActions([
                 Action::make('delete')
@@ -50,7 +52,9 @@ class ListPaymentMethods extends Component implements HasActions, HasSchemas, Ha
                      Notification::make()
                         ->title('Payment Method Deleted successfully')
                         ->success()
-                )
+                ),
+                Action::make('edit')
+                    ->url(fn(PaymentMethod $record): string => route('payment-method.update', $record))
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

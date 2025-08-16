@@ -27,31 +27,35 @@ class ListCustomers extends Component implements HasActions, HasSchemas, HasTabl
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn (): Builder => Customer::query())
+            ->query(fn(): Builder => Customer::query())
             ->columns([
                 TextColumn::make('name')
-                ->searchable()
-                ->sortable(),
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('email')
-                ->sortable(),
+                    ->sortable(),
                 TextColumn::make('phone')
             ])
             ->filters([
                 //
             ])
             ->headerActions([
-                //
+                Action::make('create')
+                ->label('Add New Customer')
+                ->url(fn() => route('customers.create'))
             ])
             ->recordActions([
                 Action::make('delete')
-                ->requiresConfirmation()
-                ->color('danger')
-                ->action(fn (Customer $record) => $record->delete())
-                ->successNotification(
-                     Notification::make()
-                        ->title('Customer Deleted successfully')
-                        ->success()
-                )
+                    ->requiresConfirmation()
+                    ->color('danger')
+                    ->action(fn(Customer $record) => $record->delete())
+                    ->successNotification(
+                        Notification::make()
+                            ->title('Customer Deleted successfully')
+                            ->success()
+                    ),
+                Action::make('edit')
+                    ->url(fn(Customer $record): string => route('customer.update', $record))
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
