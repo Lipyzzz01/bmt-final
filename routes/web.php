@@ -38,6 +38,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('settings/appearance', Appearance::class)->name('settings.appearance');
 });
 
+Route::get('/sales/{sale}/receipt', function (\App\Models\Sale $sale) {
+    $sale->load(['saleItems.item', 'customer', 'paymentMethod']);
+    return view('pdf', ['records' => collect([$sale])]);
+})->name('sales.receipt');
+
 Route::middleware(['auth'])->group(function () {
     //users
     Route::get('/manage-users',ListUsers::class)->name('users.index');

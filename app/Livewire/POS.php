@@ -4,12 +4,12 @@ namespace App\Livewire;
 
 use App\Models\Item;
 use App\Models\Sale;
-use App\Models\SalesItem;
 use Livewire\Component;
 use App\Models\Customer;
 use App\Models\Inventory;
+use App\Models\SalesItem;
+use Filament\Actions\Action;
 use App\Models\PaymentMethod;
-
 use Livewire\Attributes\Computed;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Query\Builder;
@@ -235,10 +235,29 @@ class POS extends Component
         $this->discount_amount = 0;
 
         Notification::make()
-        ->title('Success Sale!')
-        ->body('Sale was made successfully!')
-        ->success()
-        ->send();
+                ->title('Sale Completed')
+                ->body('Do you want to print the receipt?')
+                ->success()
+                ->duration(10000)
+                ->actions([
+                    Action::make('print')
+                        ->button()
+                        ->label('Yes, Print Receipt')
+                        ->url(route('sales.receipt', ['sale' => $sale->id]), shouldOpenInNewTab: true)
+                        ->color('primary')
+                        // ->url(route('sales.receipt', $sale))
+                        ->openUrlInNewTab(false)
+                        ->extraAttributes([
+                            'onclick' => 'event.preventDefault(); printReceipt(this.href);'
+                        ]),
+                    // NotificationAction::make('cancel')
+                    //     ->button()
+                    //     ->label('No')
+                    //     ->color('secondary'),
+                ])
+                ->send();
+
+
         } catch (\Exception $th) {
             DB::rollback();
             Notification::make()
