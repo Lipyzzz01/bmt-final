@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->nullable()->unique();
             $table->string('phone')->nullable();
+            $table->decimal('balance', 12, 2)->default(0); // Tambahkan kolom saldo
             $table->timestamps();
         });
     }

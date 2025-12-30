@@ -34,17 +34,22 @@ class ListCustomers extends Component implements HasActions, HasSchemas, HasTabl
                     ->sortable(),
                 TextColumn::make('email')
                     ->sortable(),
-                TextColumn::make('phone')
+                TextColumn::make('phone'),
+                TextColumn::make('balance')
+                    ->label('Saldo')
+                    ->money('IDR', true) // tampil format Rp
+                    ->sortable(),
             ])
-            ->filters([
-                //
-            ])
+            ->filters([])
             ->headerActions([
                 Action::make('create')
-                ->label('Add New Customer')
-                ->url(fn() => route('customers.create'))
+                    ->label('Add New Customer')
+                    ->url(fn() => route('customers.create'))
             ])
             ->recordActions([
+                Action::make('edit')
+                    ->label('Edit')
+                    ->url(fn(Customer $record): string => route('customer.update', $record)),
                 Action::make('delete')
                     ->requiresConfirmation()
                     ->color('danger')
@@ -54,13 +59,9 @@ class ListCustomers extends Component implements HasActions, HasSchemas, HasTabl
                             ->title('Customer Deleted successfully')
                             ->success()
                     ),
-                Action::make('edit')
-                    ->url(fn(Customer $record): string => route('customer.update', $record))
             ])
             ->toolbarActions([
-                BulkActionGroup::make([
-                    //
-                ]),
+                BulkActionGroup::make([]),
             ]);
     }
 

@@ -28,6 +28,6 @@ class DatabaseSeeder extends Seeder
         // Inventory::factory(30)->create();
         // Customer::factory(5)->create();
         PaymentMethod::factory(3)->create();
-
+        $this->call(PaymentAndCustomerSeeder::class);
     }
 }

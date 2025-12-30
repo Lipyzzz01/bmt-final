@@ -44,7 +44,7 @@ class CreateItem extends Component implements HasActions, HasSchemas
                             ->required()
                             ->unique(),
                         TextInput::make('price')
-                            ->prefix('$')
+                            ->prefix('IDR')
                             ->required()
                             ->numeric(),
                         ToggleButtons::make('status')

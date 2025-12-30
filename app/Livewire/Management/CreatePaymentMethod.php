@@ -15,7 +15,6 @@ use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 
-
 class CreatePaymentMethod extends Component implements HasActions, HasSchemas
 {
     use InteractsWithActions;
@@ -32,14 +31,19 @@ class CreatePaymentMethod extends Component implements HasActions, HasSchemas
     {
         return $schema
             ->components([
-                 Section::make('Create Payment Method')
-                ->description('Fill new payment method details')
-                ->columns(2)
-                ->schema([
-                    TextInput::make('name'),
-                    Textarea::make('description')
-                    ->unique(),
-                ])
+                Section::make('Create Payment Method')
+                    ->description('Fill new payment method details')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('name')
+                            ->label('Method Name')
+                            ->unique(ignoreRecord: true)
+                            ->required()
+                            ->maxLength(50),
+                        Textarea::make('description')
+                            ->label('Description')
+                            ->rows(3),
+                    ])
             ])
             ->statePath('data')
             ->model(PaymentMethod::class);
@@ -49,15 +53,25 @@ class CreatePaymentMethod extends Component implements HasActions, HasSchemas
     {
         $data = $this->form->getState();
 
+        // Cegah duplikat metode saldo
+        if (strtolower($data['name']) === 'saldo' && PaymentMethod::whereRaw('LOWER(name) = "saldo"')->exists()) {
+            Notification::make()
+                ->title('Saldo Already Exists')
+                ->body('You cannot create more than one "saldo" payment method.')
+                ->danger()
+                ->send();
+            return;
+        }
+
         $record = PaymentMethod::create($data);
 
         $this->form->model($record)->saveRelationships();
 
         Notification::make()
-        ->title('Payment Method Created!')
-        ->success()
-        ->body("Payment method created successfully!")
-        ->send();
+            ->title('Payment Method Created!')
+            ->success()
+            ->body("Payment method created successfully!")
+            ->send();
     }
 
     public function render(): View

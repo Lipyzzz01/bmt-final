@@ -20,6 +20,7 @@ class CustomerFactory extends Factory
             'name' => $this->faker->name(),
             'email' => $this->faker->unique()->safeEmail(),
             'phone' => $this->faker->unique()->phoneNumber(),
+            'balance' => $this->faker->randomFloat(2, 50000, 1000000), // antara 50rb–1jt
         ];
     }
 }

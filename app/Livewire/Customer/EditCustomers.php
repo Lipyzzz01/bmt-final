@@ -32,17 +32,24 @@ class EditCustomers extends Component implements HasActions, HasSchemas
     {
         return $schema
             ->components([
-                 Section::make('Edit Customer')
-                ->description('update the customer details as you wish!!')
-                ->columns(2)
-                ->schema([
-                    TextInput::make('name')
-                    ->label('Customer Name'),
-                    TextInput::make('email')
-                    ->unique(),
-                    TextInput::make('phone')
-                    ->tel(),
-                ])
+                Section::make('Edit Customer')
+                    ->description('Update the customer details as you wish!!')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('name')
+                            ->label('Customer Name')
+                            ->required(),
+                        TextInput::make('email')
+                            ->email()
+                            ->unique(ignoreRecord: true),
+                        TextInput::make('phone')
+                            ->tel(),
+                        TextInput::make('balance')
+                            ->label('Saldo (IDR)')
+                            ->numeric()
+                            ->prefix('Rp ')
+                            ->required(),
+                    ]),
             ])
             ->statePath('data')
             ->model($this->record);
@@ -53,12 +60,12 @@ class EditCustomers extends Component implements HasActions, HasSchemas
         $data = $this->form->getState();
 
         $this->record->update($data);
-        
+
         Notification::make()
-        ->title('Customer Updated!')
-        ->success()
-        ->body("Customer {$this->record->name} has been updated successfully!")
-        ->send();
+            ->title('Customer Updated!')
+            ->success()
+            ->body("Customer {$this->record->name} has been updated successfully!")
+            ->send();
     }
 
     public function render(): View

@@ -24,37 +24,39 @@
                 <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')"
                     wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
             </flux:navlist.group>
-             <flux:navlist.item icon="shopping-bag" :href="route('pos')"
-                    :current="request()->routeIs('pos')" wire:navigate>{{ __('POS') }}
-                </flux:navlist.item>
+            <flux:navlist.item icon="shopping-bag" :href="route('pos')" :current="request()->routeIs('pos')"
+                wire:navigate>{{ __('POS') }}
+            </flux:navlist.item>
             <flux:navlist.group :heading="__('Management')" class="grid">
                 <flux:navlist.item icon="users" :href="route('customers.index')"
-                    :current="request()->routeIs('customers.index')" wire:navigate>{{ __('Manage Customers') }}
+                    :current="request()->routeIs('customers.index')" wire:navigate>{{ __('Members') }}
                 </flux:navlist.item>
                 <flux:navlist.item icon="banknotes" :href="route('payment.method.index')"
                     :current="request()->routeIs('payment.method.index')" wire:navigate>
                     {{ __('Manage Payment Methods') }}
                 </flux:navlist.item>
-                <flux:navlist.item icon="user-group" :href="route('users.index')" :current="request()->routeIs('users.index')"
-                    wire:navigate>{{ __('Manage Users') }}
+                <flux:navlist.item icon="user-group" :href="route('users.index')"
+                    :current="request()->routeIs('users.index')" wire:navigate>{{ __('Manage Users') }}
                 </flux:navlist.item>
             </flux:navlist.group>
             <flux:navlist.group :heading="__('Inventory Management')" class="grid">
-                <flux:navlist.item icon="cube" :href="route('items.index')" :current="request()->routeIs('items.index')"
-                    wire:navigate>{{ __('Items') }}</flux:navlist.item>
+                <flux:navlist.item icon="cube" :href="route('items.index')"
+                    :current="request()->routeIs('items.index')" wire:navigate>{{ __('Items') }}</flux:navlist.item>
                 <flux:navlist.item icon="queue-list" :href="route('inventories.index')"
                     :current="request()->routeIs('inventories.index')" wire:navigate>{{ __('Inventory') }}
                 </flux:navlist.item>
             </flux:navlist.group>
             <flux:navlist.group :heading="__('Sales')" class="grid">
-                <flux:navlist.item icon="chart-bar" :href="route('sales.index')" :current="request()->routeIs('sales.index')"
-                    wire:navigate>{{ __('Sales') }}</flux:navlist.item>
+                <flux:navlist.item icon="chart-bar" :href="route('sales.index')"
+                    :current="request()->routeIs('sales.index')" wire:navigate>{{ __('Sales') }}</flux:navlist.item>
             </flux:navlist.group>
         </flux:navlist>
 
         <flux:spacer />
 
-        <flux:navlist variant="outline">
+
+
+        {{-- <flux:navlist variant="outline">
             <flux:navlist.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit"
                 target="_blank">
                 {{ __('Repository') }}
@@ -64,7 +66,7 @@
                 target="_blank">
                 {{ __('Documentation') }}
             </flux:navlist.item>
-        </flux:navlist>
+        </flux:navlist> --}}
 
         <!-- Desktop User Menu -->
         <flux:dropdown class="hidden lg:block" position="bottom" align="start">
@@ -93,7 +95,8 @@
                 <flux:menu.separator />
 
                 <flux:menu.radio.group>
-                    <flux:menu.item :href="route('settings.profile')" icon="cog" wire:navigate>{{ __('Settings') }}
+                    <flux:menu.item :href="route('settings.profile')" icon="cog" wire:navigate>
+                        {{ __('Settings') }}
                     </flux:menu.item>
                 </flux:menu.radio.group>
 
@@ -140,7 +143,8 @@
                 <flux:menu.separator />
 
                 <flux:menu.radio.group>
-                    <flux:menu.item :href="route('settings.profile')" icon="cog" wire:navigate>{{ __('Settings') }}
+                    <flux:menu.item :href="route('settings.profile')" icon="cog" wire:navigate>
+                        {{ __('Settings') }}
                     </flux:menu.item>
                 </flux:menu.radio.group>
 

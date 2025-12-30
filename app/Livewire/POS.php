@@ -24,16 +24,18 @@ class POS extends Component
     public $search = '';
     public $cart = [];
 
-    //properties for checkout 
+    //properties for checkout
     public $customer_id = null;
     public $payment_method_id = null;
     public $paid_amount = 0;
-    public $discount_amount = 0; //flat amount not a percentage
+    public $discount_amount = 0;
+    public $customer_balance = 0;
+    //flat amount not a percentage
 
 
     public function mount()
     {
-        //load all the items, 
+        //load all the items,
         // $this->items = Item::with([
         //     'inventory' => function ($builder) {
         //         $builder->where('quantity', '>', 0);
@@ -53,7 +55,6 @@ class POS extends Component
 
         //load payment methods
         $this->paymentMethods = PaymentMethod::all();
-
     }
     #[Computed]
     public function filteredItems()
@@ -66,7 +67,6 @@ class POS extends Component
             return str_contains(strtolower($item->name), strtolower($this->search))
                 || str_contains(strtolower($item->sku), strtolower($this->search));
         });
-
     }
 
     #[Computed]
@@ -79,7 +79,7 @@ class POS extends Component
     #[Computed]
     public function tax()
     {
-        return $this->subtotal * 0.15; // 15%
+        return $this->subtotal * 0; // 15%
     }
 
     #[Computed]
@@ -132,7 +132,7 @@ class POS extends Component
             }
             //add one items
             $this->cart[$itemId]['quantity']++;
-        }else{
+        } else {
             $this->cart[$itemId] = [
                 'id' => $item->id,
                 'name' => $item->name,
@@ -144,129 +144,114 @@ class POS extends Component
     }
 
     //remove items from the cart
-    public function removeFromCart($itemId){
+    public function removeFromCart($itemId)
+    {
         unset($this->cart[$itemId]);
     }
 
     //update the quantity on the cart for that item
-    public function updateQuantity($itemId,$quantity){
+    public function updateQuantity($itemId, $quantity)
+    {
         //ensure qunatoty of an item is not less than 1
-        $quantity = max(1,(int) $quantity);
+        $quantity = max(1, (int) $quantity);
 
         //get inventory
-        $inventory = Inventory::where('item_id',$itemId)->first();
+        $inventory = Inventory::where('item_id', $itemId)->first();
 
         if ($quantity > $inventory->quantity) {
             Notification::make()
-                    ->title("Cannot add more. Only {$inventory->quantity} in stock")
-                    ->danger()
-                    ->send();
+                ->title("Cannot add more. Only {$inventory->quantity} in stock")
+                ->danger()
+                ->send();
             $this->cart[$itemId]['quantity'] = $inventory->quantity;
-        }else{
+        } else {
             $this->cart[$itemId]['quantity'] = $quantity;
         }
     }
 
+
+
+
     //checkout
-    public function checkout(){
-        //check if the cart is not empty 
+    public function checkout()
+    {
         if (empty($this->cart)) {
-            Notification::make()
-            ->title('Failed Sale!')
-            ->body('Your cart is empty!')
-            ->danger()
-            ->send();
+            Notification::make()->title('Failed Sale!')->body('Your cart is empty!')->danger()->send();
             return;
         }
 
-        //basic validation for paid amount
-        if ($this->paid_amount < $this->total) {
-            Notification::make()
-            ->title('Failed Sale!')
-            ->body('Paid Amount is less than total!')
-            ->danger()
-            ->send();
-            return;
-        }
 
-        //create the sale... db transaction
-        try {
-            //code...
-        
-        DB::beginTransaction();
+        $customer = $this->customer_id ? Customer::find($this->customer_id) : null;
 
-        //create a sale
-        $sale = Sale::create([
-            'total' => $this->total,
-            'paid_amount' => $this->paid_amount,
-            'customer_id' => $this->customer_id,
-            'payment_method_id' => $this->payment_method_id,
-            'discount' => $this->discount_amount
-        ]);
 
-        // create the sale items
+        if ($this->payment_method_id) {
+            $paymentMethod = PaymentMethod::find($this->payment_method_id);
+            if (strtolower($paymentMethod->name) === 'saldo') {
+                if (!$customer) {
+                    Notification::make()->title('No Customer Selected')->body('You must select a customer to use balance.')->danger()->send();
+                    return;
+                }
 
-        foreach($this->cart as $item){
-            SalesItem::create([
-                'sale_id' => $sale->id,
-                'item_id' => $item['id'],
-                'quantity' => $item['quantity'],
-                'price' => $item['price'],
-            ]);
-
-            //update the stock
-            $inventory = Inventory::where('item_id',$item['id'])->first();
-            if ($inventory) {
-                $inventory->quantity -= $item['quantity'];
-                $inventory->save();
+                if ($customer->balance < $this->total) {
+                    Notification::make()->title('Insufficient Balance')->body('Customer balance is not enough.')->danger()->send();
+                    return;
+                }
             }
         }
 
-        DB::commit();
+        try {
+            DB::beginTransaction();
 
-        //reset cart
-        $this->cart = [];
+            //penjualan
+            $sale = Sale::create([
+                'total' => $this->total,
+                'paid_amount' => $this->paid_amount,
+                'customer_id' => $this->customer_id,
+                'payment_method_id' => $this->payment_method_id,
+                'discount' => $this->discount_amount,
+                'used_balance' => isset($paymentMethod) && strtolower($paymentMethod->name) === 'saldo'
+            ]);
 
-        //reset other properties
-        $this->search = '';
-        $this->customer_id = null;
-        $this->payment_method_id = null;
-        $this->paid_amount = 0;
-        $this->discount_amount = 0;
+            foreach ($this->cart as $item) {
+                SalesItem::create([
+                    'sale_id' => $sale->id,
+                    'item_id' => $item['id'],
+                    'quantity' => $item['quantity'],
+                    'price' => $item['price'],
+                ]);
 
-        Notification::make()
-                ->title('Sale Completed')
-                ->body('Do you want to print the receipt?')
-                ->success()
-                ->duration(10000)
-                ->actions([
-                    Action::make('print')
-                        ->button()
-                        ->label('Yes, Print Receipt')
-                        ->url(route('sales.receipt', ['sale' => $sale->id]), shouldOpenInNewTab: true)
-                        ->color('primary')
-                        // ->url(route('sales.receipt', $sale))
-                        ->openUrlInNewTab(false)
-                        ->extraAttributes([
-                            'onclick' => 'event.preventDefault(); printReceipt(this.href);'
-                        ]),
-                    // NotificationAction::make('cancel')
-                    //     ->button()
-                    //     ->label('No')
-                    //     ->color('secondary'),
-                ])
-                ->send();
+                $inventory = Inventory::where('item_id', $item['id'])->first();
+                if ($inventory) {
+                    $inventory->quantity -= $item['quantity'];
+                    $inventory->save();
+                }
+            }
 
+            // jika pembayaran pakai saldo, kurangi saldo customer
+            if (isset($paymentMethod) && strtolower($paymentMethod->name) === 'saldo' && $customer) {
+                $customer->balance -= $this->total;
+                $customer->save();
+            }
 
-        } catch (\Exception $th) {
-            DB::rollback();
+            DB::commit();
+
+            $this->reset(['cart', 'search', 'customer_id', 'payment_method_id', 'paid_amount', 'discount_amount']);
+
             Notification::make()
-            ->title('Failed Sale!')
-            ->body('Failed to complete the sale, try again.')
-            ->danger()
-            ->send();
+                ->title('Sale Completed')
+                ->body('Transaction saved successfully!')
+                ->success()
+                ->send();
+        } catch (\Exception $th) {
+            DB::rollBack();
+            Notification::make()
+                ->title('Failed Sale!')
+                ->body('Error: ' . $th->getMessage())
+                ->danger()
+                ->send();
         }
     }
+
 
 
     public function render()

@@ -31,16 +31,24 @@ class CreateCustomer extends Component implements HasActions, HasSchemas
         return $schema
             ->components([
                 Section::make('Add Customer')
-                ->description('Fill new customer details')
-                ->columns(2)
-                ->schema([
-                    TextInput::make('name')
-                    ->label('Customer Name'),
-                    TextInput::make('email')
-                    ->unique(),
-                    TextInput::make('phone')
-                    ->tel(),
-                ])
+                    ->description('Fill new customer details')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('name')
+                            ->label('Customer Name')
+                            ->required(),
+                        TextInput::make('email')
+                            ->email()
+                            ->unique(),
+                        TextInput::make('phone')
+                            ->tel(),
+                        TextInput::make('balance')
+                            ->label('Saldo (IDR)')
+                            ->numeric()
+                            ->default(0)
+                            ->prefix('Rp ')
+                            ->required(),
+                    ]),
             ])
             ->statePath('data')
             ->model(Customer::class);
@@ -55,10 +63,10 @@ class CreateCustomer extends Component implements HasActions, HasSchemas
         $this->form->model($record)->saveRelationships();
 
         Notification::make()
-        ->title('Customer Created!')
-        ->success()
-        ->body("Customer Created successfully!")
-        ->send();
+            ->title('Customer Created!')
+            ->success()
+            ->body("Customer Created successfully!")
+            ->send();
     }
 
     public function render(): View
